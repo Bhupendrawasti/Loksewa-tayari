@@ -8,6 +8,7 @@ import com.example.data.PreferencesStore
 import com.example.data.html.ContentHtmlProcessor
 import com.example.data.html.HtmlBlock
 import com.example.data.html.HtmlDocumentParser
+import com.example.data.html.HtmlTextAlign
 import com.example.data.local.AppDatabase
 import com.example.data.model.StableIdGenerator
 import com.example.data.model.SyncState
@@ -175,11 +176,70 @@ class ExampleRobolectricTest {
         assertTrue(blocks[2] is HtmlBlock.Blockquote)
         assertTrue(blocks[3] is HtmlBlock.BulletList)
         assertEquals("https://2.bp.blogspot.com/s400/map.jpg", (blocks[4] as HtmlBlock.Image).url)
-        val table = blocks[5] as HtmlBlock.Table
+        val table = (blocks[5] as HtmlBlock.Table).table
         assertEquals(2, table.rows.size)
+        assertEquals(2, table.columnCount)
+        assertTrue(table.rows[0].isHeaderSection)
         assertTrue(table.rows[0].cells[0].isHeader)
+        assertFalse(table.rows[1].isHeaderSection)
+        assertFalse(table.rows[1].cells[0].isHeader)
         assertTrue(blocks[6] is HtmlBlock.Divider)
         assertTrue(blocks[7] is HtmlBlock.Paragraph)
+    }
+
+    @Test
+    fun `html document parser handles inline styles h1-h4 text-align and td-only tables with spans`() {
+        val html = """
+            <h1 style="text-align:center">शीर्षक १</h1>
+            <h2 align="right">शीर्षक २</h2>
+            <h3>शीर्षक ३</h3>
+            <h4>शीर्षक ४</h4>
+            <p style="text-align:justify">सामान्य <b>मोटो</b> <i>छड्के</i> <u>अण्डरलाइन</u> <s>काटिएको</s> <mark>हाइलाइट</mark> <span style="color:#ff0000;font-weight:700">रातो</span> <code>code()</code></p>
+            <center><p>बीचमा</p></center>
+            <table>
+              <tr><td>ताल</td><td>रारा ताल</td></tr>
+              <tr><td rowspan="2">नदी</td><td>सप्तकोशी</td></tr>
+              <tr><td>कर्णाली</td></tr>
+              <tr><td colspan="2" style="text-align:center">सारांश</td></tr>
+            </table>
+        """.trimIndent()
+
+        val blocks = HtmlDocumentParser.parse(html)
+        val h1 = blocks[0] as HtmlBlock.Heading
+        assertEquals(1, h1.level)
+        assertEquals(HtmlTextAlign.CENTER, h1.content.align)
+        assertTrue(h1.content.runs.first().style.isBold)
+
+        val h2 = blocks[1] as HtmlBlock.Heading
+        assertEquals(2, h2.level)
+        assertEquals(HtmlTextAlign.END, h2.content.align)
+
+        assertEquals(3, (blocks[2] as HtmlBlock.Heading).level)
+        assertEquals(4, (blocks[3] as HtmlBlock.Heading).level)
+
+        val p = blocks[4] as HtmlBlock.Paragraph
+        assertEquals(HtmlTextAlign.JUSTIFY, p.content.align)
+        assertTrue(p.content.runs.any { it.text.contains("मोटो") && it.style.isBold })
+        assertTrue(p.content.runs.any { it.text.contains("छड्के") && it.style.isItalic })
+        assertTrue(p.content.runs.any { it.text.contains("अण्डरलाइन") && it.style.isUnderline })
+        assertTrue(p.content.runs.any { it.text.contains("काटिएको") && it.style.isStrikethrough })
+        assertTrue(p.content.runs.any { it.text.contains("हाइलाइट") && it.style.backgroundColorArgb == 0xFFFFEB3BL })
+        assertTrue(p.content.runs.any { it.text.contains("रातो") && it.style.colorArgb == 0xFFFF0000L && it.style.isBold })
+        assertTrue(p.content.runs.any { it.text.contains("code()") && it.style.isInlineCode && it.style.isMonospace })
+
+        val centered = blocks[5] as HtmlBlock.Paragraph
+        assertEquals(HtmlTextAlign.CENTER, centered.content.align)
+
+        // Plain <td> first row must NOT be mislabeled as a header section
+        val table = (blocks[6] as HtmlBlock.Table).table
+        assertEquals(4, table.rows.size)
+        assertEquals(2, table.columnCount)
+        assertFalse(table.rows[0].isHeaderSection)
+        assertFalse(table.rows[0].cells[0].isHeader)
+        assertEquals(2, table.rows[1].cells[0].rowSpan)
+        assertEquals(1, table.rows[2].cells[0].colIndex) // Shifted right because row 1 col 0 spans down!
+        assertEquals(2, table.rows[3].cells[0].colSpan)
+        assertEquals(HtmlTextAlign.CENTER, table.rows[3].cells[0].align)
     }
 
     @Test
