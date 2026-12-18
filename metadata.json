@@ -1,0 +1,6 @@
+{
+  "name": "Hamro Loksewa",
+  "description": "Offline-first Nepali and English Loksewa exam preparation app with study notes, MCQ quizzes, current affairs, and riddles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

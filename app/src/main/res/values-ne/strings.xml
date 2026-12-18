@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">हाम्रो लोकसेवा</string>
+    <string name="app_tagline">आजै सिकौँ, भोलि नेतृत्व गरौँ</string>
+    <string name="tab_home">गृहपृष्ठ</string>
+    <string name="tab_subjects">विषयहरू</string>
+    <string name="tab_bookmarks">बुकमार्क</string>
+    <string name="tab_settings">सेटिङ्स</string>
+    <string name="home_greeting">नमस्कार! 👋</string>
+    <string name="home_hero_title">तयारी आजैदेखि सुरु गरौँ</string>
+    <string name="home_hero_subtitle">लोकसेवा तयारीका नोट्स, अभ्यास र समसामयिक सामग्री एउटै ठाउँमा।</string>
+    <string name="quick_access">द्रुत पहुँच</string>
+    <string name="recently_viewed">भर्खरै हेरिएका</string>
+    <string name="featured_notes">विशेष नोट्स</string>
+    <string name="search_hint">नोट्स, विषय वा मुख्य शब्द खोज्नुहोस्…</string>
+    <string name="sync_now">अहिले सिङ्क गर्नुहोस्</string>
+    <string name="syncing">सामग्री सिङ्क हुँदैछ…</string>
+    <string name="no_bookmarks_title">कुनै बुकमार्क छैन</string>
+    <string name="no_bookmarks_desc">अफलाइन रिभिजनको लागि कुनै पनि नोट पढ्दा बुकमार्क आइकनमा ट्याप गर्नुहोस्।</string>
+    <string name="share_note">नोट सेयर गर्नुहोस्</string>
+    <string name="publisher_name">हाम्रो लोकसेवा शिक्षा</string>
+    <string name="app_version">१.०.०</string>
+    <string name="copyright_notice">© २०२६ हाम्रो लोकसेवा। सर्वाधिकार सुरक्षित।</string>
+</resources>
