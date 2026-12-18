@@ -394,7 +394,7 @@ private fun PaginatedArticleFeedScaffold(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Could not refresh feed. Check your connection and retry.",
+                            text = "Please connect to the network to sync data.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.weight(1f)

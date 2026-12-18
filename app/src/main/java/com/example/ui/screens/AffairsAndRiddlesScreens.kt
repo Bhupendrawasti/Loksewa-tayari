@@ -257,7 +257,7 @@ fun AffairsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Could not refresh articles. Check your connection and retry.",
+                                text = "Please connect to the network to sync data.",
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(1f)

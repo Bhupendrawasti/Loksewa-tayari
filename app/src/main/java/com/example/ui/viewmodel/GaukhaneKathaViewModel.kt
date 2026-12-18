@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.GaukhaneKathaEntity
+import com.example.data.remote.NetworkErrorFormatter
 import com.example.data.repository.GaukhaneKathaRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -117,7 +118,7 @@ class GaukhaneKathaViewModel(
                     statusMessage.value = "Synced ${res.downloadedCount} Gaukhane Katha (${res.newlyAddedCount} new)"
                 },
                 onFailure = { err ->
-                    statusMessage.value = "Sync failed: ${err.message ?: "Network error"}"
+                    statusMessage.value = NetworkErrorFormatter.userMessage(err)
                 }
             )
             isSyncing.value = false

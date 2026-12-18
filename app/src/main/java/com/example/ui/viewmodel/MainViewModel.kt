@@ -14,6 +14,7 @@ import com.example.data.local.SourceSyncStatusEntity
 import com.example.data.model.ContentArticle
 import com.example.data.model.SubjectFeedSnapshot
 import com.example.data.remote.ContentSourceId
+import com.example.data.remote.NetworkErrorFormatter
 import com.example.data.repository.CurrentAffairsRepository
 import com.example.data.repository.GaukhaneKathaRepository
 import com.example.data.repository.GorkhapatraRepository
@@ -144,10 +145,13 @@ class MainViewModel(
     fun triggerSyncAll() {
         viewModelScope.launch {
             val result = syncManager.syncAll()
-            _statusBanner.value = if (result.failedSources.isEmpty()) {
-                "Synced ${result.totalDownloaded} items (${result.newlyAdded} new)"
-            } else {
-                "Synced ${result.totalDownloaded} items; ${result.failedSources.size} source(s) had warnings"
+            _statusBanner.value = when {
+                result.failedSources.isEmpty() ->
+                    "Synced ${result.totalDownloaded} items (${result.newlyAdded} new)"
+                result.totalDownloaded == 0 ->
+                    NetworkErrorFormatter.CONNECT_TO_NETWORK_MESSAGE
+                else ->
+                    "Synced ${result.totalDownloaded} items; some sources need a network connection."
             }
         }
     }
@@ -155,10 +159,13 @@ class MainViewModel(
     fun retryFailedSources() {
         viewModelScope.launch {
             val result = syncManager.retryFailedSources()
-            _statusBanner.value = if (result.failedSources.isEmpty()) {
-                "Retry completed: ${result.totalDownloaded} items synced"
-            } else {
-                "Still unavailable: ${result.failedSources.joinToString(", ")}"
+            _statusBanner.value = when {
+                result.failedSources.isEmpty() ->
+                    "Retry completed: ${result.totalDownloaded} items synced"
+                result.totalDownloaded == 0 ->
+                    NetworkErrorFormatter.CONNECT_TO_NETWORK_MESSAGE
+                else ->
+                    "Synced ${result.totalDownloaded} items; ${NetworkErrorFormatter.CONNECT_TO_NETWORK_MESSAGE}"
             }
         }
     }
@@ -171,7 +178,7 @@ class MainViewModel(
                     _statusBanner.value = "${source.displayName}: $dl fetched ($added new)"
                 },
                 onFailure = { err ->
-                    _statusBanner.value = "${source.displayName} failed: ${err.message}"
+                    _statusBanner.value = NetworkErrorFormatter.userMessage(err)
                 }
             )
         }
@@ -222,7 +229,7 @@ class MainViewModel(
                     _statusBanner.value = "Loaded ${res.downloadedCount} Gaukhane Katha riddles"
                 },
                 onFailure = { err ->
-                    _statusBanner.value = "Failed to refresh Gaukhane Katha: ${err.message}"
+                    _statusBanner.value = NetworkErrorFormatter.userMessage(err)
                 }
             )
         }

@@ -7,6 +7,7 @@ import com.example.data.local.SubjectEntity
 import com.example.data.model.SyncState
 import com.example.data.remote.ContentSourceConfig
 import com.example.data.remote.ContentSourceId
+import com.example.data.remote.NetworkErrorFormatter
 import com.example.data.repository.CurrentAffairsRepository
 import com.example.data.repository.GaukhaneKathaRepository
 import com.example.data.repository.GorkhapatraRepository
@@ -286,7 +287,7 @@ class ContentSyncManager(
                 (prev ?: SourceSyncStatusEntity(source.id, source.displayName)).copy(
                     state = SyncState.FAILED.name,
                     lastAttemptAt = attemptTime,
-                    errorMessage = t.message ?: "Sync error"
+                    errorMessage = NetworkErrorFormatter.userMessage(t)
                 )
             )
             Result.failure(t)

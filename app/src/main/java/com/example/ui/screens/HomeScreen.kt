@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Lightbulb
@@ -31,7 +30,6 @@ import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -68,9 +66,8 @@ import com.example.R
 import com.example.data.local.HistoryEntity
 import com.example.data.model.SubjectFeedSnapshot
 import com.example.data.remote.ContentSourceId
-import com.example.ui.components.ArticleCard
+import com.example.data.remote.NetworkErrorFormatter
 import com.example.ui.components.CategoryBadge
-import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.StudyCard
 import com.example.ui.components.subjectVisualFor
 import com.example.ui.viewmodel.MainViewModel
@@ -98,7 +95,6 @@ fun HomeScreen(
     onOpenRiddles: () -> Unit,
     onOpenSearch: () -> Unit
 ) {
-    val allArticles by viewModel.allArticles.collectAsStateWithLifecycle()
     val objectiveSubjects by viewModel.objectiveSubjects.collectAsStateWithLifecycle()
     val history by viewModel.recentHistory.collectAsStateWithLifecycle()
     val syncProgress by viewModel.syncProgress.collectAsStateWithLifecycle()
@@ -282,13 +278,17 @@ fun HomeScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Partial Sync Warning",
+                                    text = if (syncProgress.failedSources.size >= ContentSourceId.entries.size) {
+                                        "Offline Mode"
+                                    } else {
+                                        "Partial Sync Warning"
+                                    },
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.error,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "Unavailable: ${syncProgress.failedSources.joinToString(", ")}",
+                                    text = NetworkErrorFormatter.CONNECT_TO_NETWORK_MESSAGE,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 2
@@ -389,42 +389,6 @@ fun HomeScreen(
                             )
                         }
                     }
-                }
-            }
-
-            item {
-                Text(
-                    text = stringResource(R.string.featured_notes),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            if (allArticles.isEmpty()) {
-                item {
-                    EmptyStateCard(
-                        icon = Icons.Default.CloudOff,
-                        title = if (syncProgress.isSyncing) "Downloading Official Content…" else "No Cached Articles Yet",
-                        subtitle = if (syncProgress.isSyncing) {
-                            "Fetching study notes from your official Hamro Loksewa feeds."
-                        } else {
-                            "Tap Sync Now to download study notes, current affairs, and past papers."
-                        },
-                        action = if (!syncProgress.isSyncing) {
-                            {
-                                Button(onClick = { viewModel.triggerSyncAll() }) {
-                                    Text(stringResource(R.string.sync_now))
-                                }
-                            }
-                        } else null
-                    )
-                }
-            } else {
-                items(allArticles.take(10), key = { it.id }) { article ->
-                    ArticleCard(
-                        article = article,
-                        onClick = { onOpenArticle(article.id) }
-                    )
                 }
             }
 

@@ -13,6 +13,7 @@ import com.example.data.remote.BloggerEntryDto
 import com.example.data.remote.BloggerFeedParser
 import com.example.data.remote.ContentSourceConfig
 import com.example.data.remote.ContentSourceId
+import com.example.data.remote.NetworkErrorFormatter
 import com.example.data.remote.ObjectiveSubjectSpec
 import com.example.data.remote.RawFeedApiService
 import com.example.data.remote.RemoteNetworkClient
@@ -340,7 +341,7 @@ class SubjectFeedRepository(
             db.paginationDao().upsert(
                 latest.copy(
                     isSyncing = false,
-                    errorMessage = t.message ?: "Failed to load ${spec.englishTitle}"
+                    errorMessage = NetworkErrorFormatter.userMessage(t)
                 )
             )
             Result.failure(t)

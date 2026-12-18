@@ -17,6 +17,7 @@ import com.example.data.remote.ContentSourceConfig
 import com.example.data.remote.ContentSourceId
 import com.example.data.remote.GaukhaneJsonParser
 import com.example.data.remote.McqJsonParser
+import com.example.data.remote.NetworkErrorFormatter
 import com.example.data.remote.RawFeedApiService
 import com.example.data.repository.CurrentAffairsRepository
 import com.example.data.repository.GaukhaneKathaRepository
@@ -84,6 +85,23 @@ class ExampleRobolectricTest {
         assertFalse(universeUrl.contains("+"))
         assertTrue(universeUrl.contains("%20"))
         assertTrue(universeUrl.endsWith("alt=json&max-results=50&start-index=1"))
+    }
+
+    @Test
+    fun `network error formatter hides raw host errors and shows friendly connect prompt`() {
+        val dnsError = java.net.UnknownHostException(
+            "Unable to resolve host \"data.bhupendrawasti.com.np\": No address associated with hostname"
+        )
+        assertEquals(
+            "Please connect to the network to sync data.",
+            NetworkErrorFormatter.userMessage(dnsError)
+        )
+        assertEquals(
+            "Please connect to the network to sync data.",
+            NetworkErrorFormatter.sanitizeStoredMessage(
+                "Sync failed: Unable to resolve host \"data.bhupendrawasti.com.np\""
+            )
+        )
     }
 
     @Test

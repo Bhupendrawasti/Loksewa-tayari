@@ -17,6 +17,7 @@ import com.example.data.remote.GaukhaneJsonParser
 import com.example.data.remote.McqJsonParser
 import com.example.data.remote.McqRemoteDataSource
 import com.example.data.remote.McqSubjectSpec
+import com.example.data.remote.NetworkErrorFormatter
 import com.example.data.remote.RawFeedApiService
 import com.example.data.remote.RemoteNetworkClient
 import kotlinx.coroutines.Dispatchers
@@ -148,7 +149,10 @@ class BloggerSourceRepository(
                     feedUrl = url
                 )
                 db.paginationDao().upsert(
-                    latest.copy(isSyncing = false, errorMessage = t.message)
+                    latest.copy(
+                        isSyncing = false,
+                        errorMessage = NetworkErrorFormatter.userMessage(t)
+                    )
                 )
                 Result.failure(t)
             }

@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.ThemeMode
 import com.example.data.model.SyncState
+import com.example.data.remote.NetworkErrorFormatter
 import com.example.ui.components.StudyCard
 import com.example.ui.theme.ErrorRed
 import com.example.ui.theme.SuccessGreen
@@ -324,7 +325,7 @@ fun SettingsScreen(
                                     SyncState.SYNCING -> "Syncing now…"
                                     SyncState.SUCCESS ->
                                         "${status.downloadedCount} items (${status.newlyAddedCount} new)"
-                                    SyncState.FAILED -> status.errorMessage ?: "Sync failed"
+                                    SyncState.FAILED -> NetworkErrorFormatter.sanitizeStoredMessage(status.errorMessage)
                                     SyncState.IDLE -> "Ready"
                                 }
                                 Text(

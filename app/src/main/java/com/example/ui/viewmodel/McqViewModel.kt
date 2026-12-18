@@ -7,6 +7,7 @@ import com.example.data.local.McqQuizHistoryEntity
 import com.example.data.model.McqQuestionItem
 import com.example.data.remote.ContentSourceConfig
 import com.example.data.remote.McqSubjectSpec
+import com.example.data.remote.NetworkErrorFormatter
 import com.example.data.repository.McqRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -135,7 +136,7 @@ class McqViewModel(
             _syncNotice.value = if (summary.loadedSubjects.isNotEmpty()) {
                 "Synced ${summary.totalImported} questions across ${summary.loadedSubjects.size} subject(s)"
             } else {
-                "No MCQ questions could be fetched right now. Please try again later."
+                NetworkErrorFormatter.CONNECT_TO_NETWORK_MESSAGE
             }
             _isSyncingAll.value = false
         }
@@ -151,8 +152,10 @@ class McqViewModel(
                     if (cached.isEmpty()) {
                         val syncRes = mcqRepository.syncSubject(scope.spec)
                         if (syncRes.isFailure) {
-                            val err = syncRes.exceptionOrNull()?.message
-                                ?: "Failed to load ${scope.spec.fileKey}.json"
+                            val err = NetworkErrorFormatter.userMessage(
+                                throwable = syncRes.exceptionOrNull(),
+                                fallback = "Unable to load ${scope.spec.displayTitle} right now."
+                            )
                             _uiState.value = McqQuizUiState.QuizError(scope, err)
                             return@launch
                         }
@@ -209,8 +212,10 @@ class McqViewModel(
                 if (res.isFailure) {
                     _uiState.value = McqQuizUiState.QuizError(
                         scope,
-                        res.exceptionOrNull()?.message
-                            ?: "Unable to fetch ${ContentSourceConfig.mcqEndpointUrl(scope.spec.fileKey)}"
+                        NetworkErrorFormatter.userMessage(
+                            throwable = res.exceptionOrNull(),
+                            fallback = "Unable to load ${scope.spec.displayTitle} right now."
+                        )
                     )
                     return@launch
                 }
